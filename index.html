@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juicy Ninja Fruit Slash - 國小英語互動遊戲 (WW5)</title>
+<style>
+  /* 全站字體設定為 Comic Sans MS 並搭配香甜果漾風格 */
+  * { 
+    box-sizing: border-box; 
+    user-select: none; 
+    font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'PingFang TC', 'Microsoft JhengHei', cursive, sans-serif; 
+  }
+  body { 
+    margin: 0; 
+    padding: 0; 
+    background-color: #fff9e6; 
+    background-image: radial-gradient(#ffd166 2.5px, transparent 2.5px), radial-gradient(#ff9ebb 2.5px, #fff9e6 2.5px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    color: #5c3a21; 
+    overflow: hidden; 
+    height: 100vh; 
+    display: flex; 
+    flex-direction: column; 
+  }
+  
+  /* 頂部草莓奶油導航列 */
+  header { 
+    background: linear-gradient(90deg, #ff6b8b 0%, #ff8e53 100%); 
+    padding: 10px 24px; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    border-bottom: 5px solid #ffffff; 
+    box-shadow: 0 4px 15px rgba(255, 107, 139, 0.35);
+    z-index: 10; 
+  }
+  header h1 { 
+    margin: 0; 
+    font-size: 1.65rem; 
+    color: #ffffff; 
+    text-shadow: 2px 2px 0px #d94e67;
+    letter-spacing: 0.5px; 
+  }
+  .header-controls { display: flex; gap: 12px; align-items: center; }
+  .btn-sound {
+    background: #ffe66d;
+    color: #5c3a21;
+    border: 3px solid #ffffff;
+    padding: 7px 15px;
+    border-radius: 25px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #e0b800;
+    transition: transform 0.15s;
+  }
+  .btn-sound:active { transform: translateY(3px); box-shadow: 0 1px 0 #e0b800; }
+  .btn-home { 
+    background: #4ecdc4; 
+    color: #ffffff; 
+    border: 3px solid #ffffff; 
+    padding: 7px 18px; 
+    border-radius: 25px; 
+    font-size: 1rem; 
+    cursor: pointer; 
+    font-weight: bold; 
+    box-shadow: 0 4px 0 #2b9eb3;
+    text-shadow: 1px 1px 0 #2b9eb3;
+    transition: transform 0.15s;
+  }
+  .btn-home:active { transform: translateY(3px); box-shadow: 0 1px 0 #2b9eb3; }
+
+  /* 畫面切換容器 */
+  .screen { display: none; flex: 1; width: 100%; height: calc(100vh - 66px); }
+  .screen.active { display: flex; }
+
+  /* 1. 主選單：香甜水果塔卡片 */
+  #menu-screen { 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    padding: 15px;
+  }
+  .menu-banner {
+    background: #ffffff;
+    padding: 10px 30px;
+    border-radius: 50px;
+    border: 4px solid #ff9ebb;
+    color: #ff477e;
+    font-size: 1.85rem;
+    margin: 0 0 15px 0;
+    box-shadow: 0 6px 0 #ffc2d1;
+  }
+  .unit-grid { 
+    display: grid; 
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 22px; 
+    max-width: 880px; 
+    width: 92%; 
+  }
+  .unit-card { 
+    background: #ffffff; 
+    border-radius: 28px; 
+    padding: 18px; 
+    text-align: center; 
+    cursor: pointer; 
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    position: relative;
+  }
+  /* 四個單元專屬美味水果配色 */
+  .unit-card.u1 { border: 5px solid #ff9f1c; box-shadow: 0 8px 0 #ffbf69; background: linear-gradient(180deg, #fffdf9 0%, #fff1db 100%); }
+  .unit-card.u2 { border: 5px solid #8ac926; box-shadow: 0 8px 0 #b5e48c; background: linear-gradient(180deg, #fcfff9 0%, #ebf9db 100%); }
+  .unit-card.u3 { border: 5px solid #ff595e; box-shadow: 0 8px 0 #ff9ebb; background: linear-gradient(180deg, #fff9fa 0%, #ffe3e8 100%); }
+  .unit-card.u4 { border: 5px solid #ffca3a; box-shadow: 0 8px 0 #ffe66d; background: linear-gradient(180deg, #fffff9 0%, #fff8d6 100%); }
+
+  .unit-card:hover { transform: translateY(-6px) scale(1.03); }
+  .unit-card:active { transform: translateY(3px); }
+  .unit-card img { 
+    width: 105px; 
+    height: 105px; 
+    object-fit: contain; 
+    margin-bottom: 8px; 
+    filter: drop-shadow(0 5px 6px rgba(92, 58, 33, 0.2));
+  }
+  .unit-card h2 { margin: 4px 0; font-size: 1.4rem; color: #5c3a21; }
+  .unit-card p { margin: 0; font-size: 1rem; color: #8c6244; font-weight: bold; }
+
+  /* 2. 模式設定畫面 */
+  #setup-screen { 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 22px; 
+  }
+  .setup-title {
+    background: #ffffff;
+    padding: 10px 32px;
+    border-radius: 40px;
+    border: 4px solid #ff9f1c;
+    box-shadow: 0 5px 0 #ffbf69;
+    font-size: 2rem;
+    color: #e85d04;
+    margin: 0;
+  }
+  .setup-group { 
+    background: #ffffff; 
+    padding: 22px 32px; 
+    border-radius: 28px; 
+    border: 4px solid #a2d2ff;
+    text-align: center; 
+    width: 90%; 
+    max-width: 660px; 
+    box-shadow: 0 8px 0 #bde0fe;
+  }
+  .setup-group h3 { margin-top: 0; color: #3a86ff; font-size: 1.35rem; }
+  .btn-group { display: flex; gap: 18px; justify-content: center; }
+  .choice-btn { 
+    flex: 1; 
+    padding: 15px; 
+    font-size: 1.2rem; 
+    border: 3px solid #dee2e6; 
+    background: #f8f9fa; 
+    color: #6c757d; 
+    border-radius: 18px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    box-shadow: 0 5px 0 #dee2e6;
+    transition: all 0.15s;
+  }
+  .choice-btn.selected { 
+    background: #ff7096; 
+    color: #ffffff;
+    border-color: #ff477e; 
+    box-shadow: 0 5px 0 #d90429; 
+    transform: translateY(-2px);
+  }
+  .btn-start { 
+    background: linear-gradient(180deg, #9ef01a 0%, #70e000 100%); 
+    color: #ffffff; 
+    text-shadow: 2px 2px 0 #38b000;
+    border: 4px solid #ffffff; 
+    padding: 15px 52px; 
+    font-size: 1.65rem; 
+    font-weight: bold; 
+    border-radius: 50px; 
+    cursor: pointer; 
+    box-shadow: 0 7px 0 #38b000, 0 12px 20px rgba(56, 176, 0, 0.3); 
+    transition: transform 0.15s;
+  }
+  .btn-start:hover { transform: scale(1.05); }
+  .btn-start:active { transform: translateY(4px); box-shadow: 0 3px 0 #38b000; }
+
+  /* 3. 遊戲主畫面 (晴空果園野餐舞台 + 單雙人分屏) */
+  #game-screen { flex-direction: row; background: #fff9e6; }
+  .player-pane { 
+    flex: 1; 
+    display: flex; 
+    flex-direction: column; 
+    border-right: 6px dashed #ff9ebb; 
+    position: relative; 
+    /* 藍天白雲 + 抹茶草地野餐風格 */
+    background: linear-gradient(to bottom, #a2d2ff 0%, #e0fbfc 68%, #b5e48c 68%, #99d98c 100%); 
+  }
+  .player-pane:last-child { border-right: none; }
+  
+  /* 頂部奶油資訊列 */
+  .hud { 
+    background: rgba(255, 255, 255, 0.92); 
+    padding: 10px 18px; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    font-size: 1.15rem; 
+    font-weight: bold; 
+    color: #5c3a21; 
+    border-bottom: 4px solid #ffd166;
+  }
+  .hud .p-badge {
+    background: #ff7096;
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+  }
+  .hud .p-badge.p2 { background: #3a86ff; }
+  .hud span.score { color: #e85d04; font-size: 1.35rem; }
+
+  /* 橫向卷軸舞台 */
+  .stage { flex: 1; position: relative; overflow: hidden; }
+  /* 可愛白雲裝飾 */
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50px;
+    z-index: 1;
+  }
+  .cloud.c1 { width: 90px; height: 32px; top: 12%; left: 15%; }
+  .cloud.c2 { width: 120px; height: 40px; top: 22%; right: 20%; }
+
+  .sprite { 
+    position: absolute; 
+    bottom: 14%; 
+    object-fit: contain; 
+    filter: drop-shadow(0 6px 6px rgba(92, 58, 33, 0.25));
+  }
+  .ninja { left: 8%; width: 135px; height: 135px; z-index: 3; }
+  .monster { right: 5%; width: 130px; height: 130px; z-index: 2; }
+  .weapon { left: 18%; bottom: 25%; width: 65px; height: 65px; z-index: 4; display: none; }
+  .explosion { left: 5%; bottom: 11%; width: 170px; height: 170px; z-index: 5; display: none; }
+
+  /* 得分飄字特效 */
+  .float-score {
+    position: absolute;
+    left: 45%;
+    top: 30%;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ff477e;
+    text-shadow: 2px 2px 0 #ffffff, -2px -2px 0 #ffffff;
+    z-index: 10;
+    pointer-events: none;
+    animation: floatUp 0.9s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.8); }
+    50% { transform: translateY(-25px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-50px) scale(1); }
+  }
+
+  /* 圖片載入失敗替代提示 */
+  .fallback-box { 
+    display: flex; align-items: center; justify-content: center; 
+    background: #fff3b0; color: #e85d04; border: 3px dashed #ff9f1c; 
+    border-radius: 16px; font-weight: bold; text-align: center; padding: 6px; font-size: 0.9rem; 
+  }
+
+  /* 香甜餅乾答題區 */
+  .quiz-box { 
+    background: #fff3d6; 
+    padding: 15px; 
+    min-height: 230px; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between; 
+    border-top: 5px solid #ffd166; 
+    z-index: 6; 
+  }
+  .question-text { 
+    font-size: 1.35rem; 
+    font-weight: bold; 
+    text-align: center; 
+    margin-bottom: 12px; 
+    color: #5c3a21; 
+    min-height: 56px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    background: #ffffff;
+    padding: 10px 15px;
+    border-radius: 18px;
+    border: 3px solid #ffbf69;
+    box-shadow: 0 4px 0 #ffe5b4;
+  }
+  .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .opt-btn { 
+    background: #ffffff; 
+    color: #5c3a21; 
+    border: 3px solid #8ecae6; 
+    padding: 12px; 
+    font-size: 1.25rem; 
+    border-radius: 18px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    box-shadow: 0 5px 0 #8ecae6;
+    transition: all 0.12s; 
+  }
+  .opt-btn:hover:not(:disabled) { 
+    background: #e0fbfc; 
+    transform: translateY(-2px);
+  }
+  .opt-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #8ecae6;
+  }
+  .opt-btn:disabled { opacity: 0.75; cursor: not-allowed; }
+  .opt-btn.correct { 
+    background: #8ac926 !important; 
+    border-color: #55a630 !important; 
+    box-shadow: 0 5px 0 #55a630 !important;
+    color: #ffffff !important; 
+  }
+  .opt-btn.wrong { 
+    background: #ff595e !important; 
+    border-color: #d90429 !important; 
+    box-shadow: 0 5px 0 #d90429 !important;
+    color: #ffffff !important; 
+  }
+
+  /* 結算獎勵畫面覆蓋層 */
+  .result-overlay { 
+    position: absolute; 
+    inset: 0; 
+    background: rgba(255, 249, 230, 0.94); 
+    display: none; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    z-index: 20; 
+    text-align: center; 
+    padding: 20px; 
+  }
+  .rank-badge {
+    font-size: 2.2rem;
+    font-weight: bold;
+    padding: 10px 28px;
+    border-radius: 40px;
+    margin-bottom: 12px;
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .rank-1 {
+    background: linear-gradient(135deg, #ffd166, #ff9f1c);
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #d97706;
+    border: 4px solid #ffffff;
+    box-shadow: 0 6px 0 #d97706;
+  }
+  .rank-2 {
+    background: linear-gradient(135deg, #a2d2ff, #4ea8de);
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #0077b6;
+    border: 4px solid #ffffff;
+    box-shadow: 0 6px 0 #0077b6;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .score-card {
+    background: #ffffff;
+    border: 4px solid #ff9ebb;
+    border-radius: 24px;
+    padding: 18px 30px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 0 #ffc2d1;
+    width: 85%;
+    max-width: 380px;
+  }
+  .score-card p { margin: 8px 0; font-size: 1.25rem; color: #5c3a21; font-weight: bold; }
+  .bonus-tag { color: #ff477e; font-size: 1.35rem; }
+  .final-total { font-size: 1.8rem !important; color: #e85d04 !important; border-top: 2px dashed #ffd166; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍓 Juicy Ninja Fruit Slash (WW5) 🍊</h1>
+  <div class="header-controls">
+    <button class="btn-sound" id="sound-toggle" onclick="toggleSound()">🔊 音效：開</button>
+    <button class="btn-home" onclick="goHome()">🏠 主選單</button>
+  </div>
+</header>
+
+<!-- 1. 主選單 -->
+<div id="menu-screen" class="screen active">
+  <h2 class="menu-banner">🍰 選擇美味水果關卡 (Select a Unit) 🥝</h2>
+  <div class="unit-grid">
+    <div class="unit-card u1" onclick="selectUnit(1)">
+      <img src="unit1_ready.png" alt="Unit 1 橘子怪" onerror="handleImgError(this, 'unit1_ready.png')">
+      <h2>🍊 Unit 1: The Best Drink</h2>
+      <p>飲料單字 & Do / Does 句型</p>
+    </div>
+    <div class="unit-card u2" onclick="selectUnit(2)">
+      <img src="unit2_ready.png" alt="Unit 2 奇異果怪" onerror="handleImgError(this, 'unit2_ready.png')">
+      <h2>🥝 Unit 2: Let's Make Fruit Salad</h2>
+      <p>水果單字 & How many 句型</p>
+    </div>
+    <div class="unit-card u3" onclick="selectUnit(3)">
+      <img src="unit3_ready.png" alt="Unit 3 草莓怪" onerror="handleImgError(this, 'unit3_ready.png')">
+      <h2>🍓 Unit 3: A Fun Day</h2>
+      <p>星期單字 & What day 句型</p>
+    </div>
+    <div class="unit-card u4" onclick="selectUnit(4)">
+      <img src="unit4_ready.png" alt="Unit 4 檸檬怪" onerror="handleImgError(this, 'unit4_ready.png')">
+      <h2>🍋 Unit 4: My Favorite Subject</h2>
+      <p>科目單字 & 所有格句型</p>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 模式選擇畫面 -->
+<div id="setup-screen" class="screen">
+  <h2 id="selected-unit-title" class="setup-title">Unit 1</h2>
+  
+  <div class="setup-group">
+    <h3>🍭 1. 選擇挑戰類型 (Challenge Type)</h3>
+    <div class="btn-group" id="type-group">
+      <button class="choice-btn selected" onclick="selectOption('type', 'vocab', this)">單字挑戰 (Vocabulary)</button>
+      <button class="choice-btn" onclick="selectOption('type', 'sentence', this)">句型挑戰 (Sentences)</button>
+    </div>
+  </div>
+
+  <div class="setup-group">
+    <h3>🏆 2. 選擇對戰模式 (Game Mode)</h3>
+    <div class="btn-group" id="mode-group">
+      <button class="choice-btn selected" onclick="selectOption('mode', 'single', this)">單人挑戰 (1P)</button>
+      <button class="choice-btn" onclick="selectOption('mode', 'versus', this)">雙人競速對戰 (1P vs 2P)</button>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startGame()">⚔️ 開始切水果！</button>
+</div>
+
+<!-- 3. 遊戲對戰畫面 -->
+<div id="game-screen" class="screen"></div>
+
+<script>
+// ================= 離線音效合成引擎 (Web Audio API + TTS) =================
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('sound-toggle');
+  btn.innerText = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  if (soundEnabled) {
+    initAudio();
+    playPopSound();
+  }
+}
+
+// 1. 可愛氣泡點擊聲
+function playPopSound() {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08);
+  gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.09);
+}
+
+// 2. 丟手裡劍風切聲
+function playThrowSound() {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.15);
+  gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.16);
+}
+
+// 3. 答對切開多汁水果音效 (清脆切片 + 甜美和弦)
+function playSliceSound() {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+  // 清脆切片白噪音
+  const bufferSize = audioCtx.sampleRate * 0.15;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.value = 1800;
+  const nGain = audioCtx.createGain();
+  nGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  nGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+  noise.connect(filter);
+  filter.connect(nGain);
+  nGain.connect(audioCtx.destination);
+  noise.start();
+
+  // 甜美叮咚音 (C5 -> E5 -> G5)
+  const notes = [523.25, 659.25, 783.99];
+  notes.forEach((freq, idx) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.06);
+    gain.gain.setValueAtTime(0.22, audioCtx.currentTime + idx * 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.06 + 0.2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + idx * 0.06);
+    osc.stop(audioCtx.currentTime + idx * 0.06 + 0.22);
+  });
+}
+
+// 4. 答錯爆炸音效 (低頻轟隆聲 + 滑稽下降音)
+function playExplosionSound() {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+  // 爆炸聲
+  const bufferSize = audioCtx.sampleRate * 0.45;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(600, audioCtx.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.45);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start();
+
+  // 滑稽失敗音
+  const osc = audioCtx.createOscillator();
+  const oGain = audioCtx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(280, audioCtx.currentTime);
+  osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.4);
+  oGain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+  oGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+  osc.connect(oGain);
+  oGain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.42);
+}
+
+// 5. 冠軍勝利歡呼號角
+function playWinFanfare() {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+  const melody = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+  const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+  melody.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + times[i]);
+    gain.gain.setValueAtTime(0.28, audioCtx.currentTime + times[i]);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + times[i] + 0.25);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + times[i]);
+    osc.stop(audioCtx.currentTime + times[i] + 0.28);
+  });
+}
+
+// 英文單字語音朗讀 (離線支援瀏覽器內建語音)
+function speakEnglish(text) {
+  if (!soundEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.95;
+  window.speechSynthesis.speak(utter);
+}
+
+// ================= 康軒 Wonder World 5 題庫 =================
+const questionBank = {
+  1: {
+    title: "🍊 Unit 1: The Best Drink",
+    vocab: [
+      { q: "「咖啡」的英文是？", options: ["coffee", "cola", "tea", "soy milk"], ans: "coffee" },
+      { q: "「可樂」的英文是？", options: ["cola", "lemonade", "bubble tea", "coffee"], ans: "cola" },
+      { q: "「檸檬水」的英文是？", options: ["lemonade", "hot chocolate", "tea", "soy milk"], ans: "lemonade" },
+      { q: "「茶」的英文是？", options: ["tea", "coffee", "cola", "bubble tea"], ans: "tea" },
+      { q: "「珍珠奶茶」的英文是？", options: ["bubble tea", "soy milk", "hot chocolate", "lemonade"], ans: "bubble tea" },
+      { q: "「熱巧克力」的英文是？", options: ["hot chocolate", "coffee", "tea", "cola"], ans: "hot chocolate" },
+      { q: "「豆漿」的英文是？", options: ["soy milk", "bubble tea", "lemonade", "coffee"], ans: "soy milk" }
+    ],
+    sentence: [
+      { q: "____ you like cola? — Yes, I do.", options: ["Do", "Does", "Are", "Is"], ans: "Do" },
+      { q: "____ he like tea? — Yes, he does.", options: ["Does", "Do", "Is", "Can"], ans: "Does" },
+      { q: "Does she ____ bubble tea?", options: ["like", "likes", "liking", "to like"], ans: "like" },
+      { q: "No, he ____. He likes coffee.", options: ["doesn't", "don't", "isn't", "aren't"], ans: "doesn't" },
+      { q: "No, I ____. I like soy milk.", options: ["don't", "doesn't", "not", "am not"], ans: "don't" },
+      { q: "Jason ____ soy milk.", options: ["likes", "like", "liking", "do like"], ans: "likes" },
+      { q: "____ Mary like hot chocolate?", options: ["Does", "Do", "Is", "Has"], ans: "Does" },
+      { q: "Do they like lemonade? — Yes, ____ do.", options: ["they", "we", "he", "she"], ans: "they" }
+    ]
+  },
+  2: {
+    title: "🥝 Unit 2: Let's Make Fruit Salad",
+    vocab: [
+      { q: "「蘋果（複數）」的英文是？", options: ["apples", "bananas", "grapes", "guavas"], ans: "apples" },
+      { q: "「香蕉（複數）」的英文是？", options: ["bananas", "oranges", "papayas", "pineapples"], ans: "bananas" },
+      { q: "「葡萄（複數）」的英文是？", options: ["grapes", "guavas", "apples", "oranges"], ans: "grapes" },
+      { q: "「芭樂（複數）」的英文是？", options: ["guavas", "papayas", "bananas", "grapes"], ans: "guavas" },
+      { q: "「柳橙（複數）」的英文是？", options: ["oranges", "apples", "pineapples", "guavas"], ans: "oranges" },
+      { q: "「木瓜（複數）」的英文是？", options: ["papayas", "bananas", "grapes", "oranges"], ans: "papayas" },
+      { q: "「鳳梨（複數）」的英文是？", options: ["pineapples", "apples", "guavas", "papayas"], ans: "pineapples" }
+    ],
+    sentence: [
+      { q: "How ____ apples do you need?", options: ["many", "much", "old", "day"], ans: "many" },
+      { q: "I need two ____.", options: ["apples", "apple", "an apple", "banana"], ans: "apples" },
+      { q: "How many ____ does Adam need?", options: ["pineapples", "pineapple", "a pineapple", "guava"], ans: "pineapples" },
+      { q: "He ____ one pineapple.", options: ["needs", "need", "needing", "to need"], ans: "needs" },
+      { q: "How many papayas ____ they need?", options: ["do", "does", "are", "is"], ans: "do" },
+      { q: "They ____ two papayas.", options: ["need", "needs", "needing", "has"], ans: "need" },
+      { q: "How many ____ do you need? — I need three guavas.", options: ["guavas", "guava", "a guava", "orange"], ans: "guavas" }
+    ]
+  },
+  3: {
+    title: "🍓 Unit 3: A Fun Day",
+    vocab: [
+      { q: "「星期日」的英文是？", options: ["Sunday", "Saturday", "Monday", "Friday"], ans: "Sunday" },
+      { q: "「星期一」的英文是？", options: ["Monday", "Tuesday", "Wednesday", "Thursday"], ans: "Monday" },
+      { q: "「星期二」的英文是？", options: ["Tuesday", "Thursday", "Sunday", "Friday"], ans: "Tuesday" },
+      { q: "「星期三」的英文是？", options: ["Wednesday", "Monday", "Saturday", "Tuesday"], ans: "Wednesday" },
+      { q: "「星期四」的英文是？", options: ["Thursday", "Tuesday", "Friday", "Sunday"], ans: "Thursday" },
+      { q: "「星期五」的英文是？", options: ["Friday", "Saturday", "Monday", "Wednesday"], ans: "Friday" },
+      { q: "「星期六」的英文是？", options: ["Saturday", "Sunday", "Thursday", "Tuesday"], ans: "Saturday" }
+    ],
+    sentence: [
+      { q: "What ____ is today? — It's Sunday.", options: ["day", "time", "subject", "drink"], ans: "day" },
+      { q: "What day is today? — ____ Friday.", options: ["It's", "It", "Today", "Is"], ans: "It's" },
+      { q: "____ it Monday today? — Yes, it is.", options: ["Is", "Do", "Does", "Are"], ans: "Is" },
+      { q: "Is it Wednesday today? — No, it ____.", options: ["isn't", "don't", "doesn't", "not"], ans: "isn't" },
+      { q: "We clean the bedroom ____ Monday.", options: ["on", "in", "at", "to"], ans: "on" },
+      { q: "It's ____. There is no school today.", options: ["Saturday", "Monday", "Tuesday", "Thursday"], ans: "Saturday" }
+    ]
+  },
+  4: {
+    title: "🍋 Unit 4: My Favorite Subject",
+    vocab: [
+      { q: "「美術；藝術」的英文是？", options: ["art", "music", "math", "PE"], ans: "art" },
+      { q: "「國語；中文」的英文是？", options: ["Chinese", "English", "science", "social studies"], ans: "Chinese" },
+      { q: "「英語；英文」的英文是？", options: ["English", "Chinese", "art", "music"], ans: "English" },
+      { q: "「數學」的英文是？", options: ["math", "science", "PE", "art"], ans: "math" },
+      { q: "「音樂」的英文是？", options: ["music", "art", "Chinese", "English"], ans: "music" },
+      { q: "「體育」的英文是？", options: ["PE", "math", "science", "music"], ans: "PE" },
+      { q: "「自然科學」的英文是？", options: ["science", "social studies", "math", "art"], ans: "science" },
+      { q: "「社會」的英文是？", options: ["social studies", "science", "Chinese", "English"], ans: "social studies" }
+    ],
+    sentence: [
+      { q: "What's ____ favorite subject? — My favorite subject is PE.", options: ["your", "you", "he", "she"], ans: "your" },
+      { q: "What's Kevin's favorite subject? — ____ favorite subject is English.", options: ["His", "Her", "My", "Their"], ans: "His" },
+      { q: "What's Amy's favorite subject? — ____ favorite subject is art.", options: ["Her", "His", "Our", "Your"], ans: "Her" },
+      { q: "What's your favorite subject? — ____ favorite subject is math.", options: ["Our", "We", "They", "He"], ans: "Our" },
+      { q: "What's ____ favorite subject? — Their favorite subject is music.", options: ["their", "they", "them", "he"], ans: "their" },
+      { q: "Jello has art class on Monday. ____ favorite subject is art.", options: ["Her", "His", "Its", "My"], ans: "Her" },
+      { q: "Boka has PE class on Tuesday. ____ favorite subject is PE.", options: ["His", "Her", "Their", "Our"], ans: "His" }
+    ]
+  }
+};
+
+// ================= 遊戲核心邏輯 =================
+let currentUnit = 1;
+let gameType = 'vocab';
+let gameMode = 'single';
+let players = [];
+let finishedOrder = []; // 記錄雙人模式完賽順序 [playerId1, playerId2]
+
+function handleImgError(img, label) {
+  const div = document.createElement('div');
+  div.className = img.className + ' fallback-box';
+  div.style.width = img.width ? img.width + 'px' : '105px';
+  div.style.height = img.height ? img.height + 'px' : '105px';
+  div.innerText = label;
+  if (img.parentNode) img.parentNode.replaceChild(div, img);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  playPopSound();
+  stopAllLoops();
+  showScreen('menu-screen');
+}
+
+function selectUnit(unit) {
+  playPopSound();
+  currentUnit = unit;
+  document.getElementById('selected-unit-title').innerText = questionBank[unit].title;
+  showScreen('setup-screen');
+}
+
+function selectOption(category, value, btnElement) {
+  playPopSound();
+  if (category === 'type') gameType = value;
+  if (category === 'mode') gameMode = value;
+  
+  const group = btnElement.parentNode;
+  group.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  btnElement.classList.add('selected');
+}
+
+function shuffle(array) {
+  let arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function stopAllLoops() {
+  players.forEach(p => {
+    if (p.moveInterval) clearInterval(p.moveInterval);
+  });
+  players = [];
+  finishedOrder = [];
+}
+
+function startGame() {
+  playPopSound();
+  stopAllLoops();
+  const gameScreen = document.getElementById('game-screen');
+  gameScreen.innerHTML = '';
+  
+  const playerCount = gameMode === 'versus' ? 2 : 1;
+  const rawQuestions = questionBank[currentUnit][gameType];
+
+  for (let i = 0; i < playerCount; i++) {
+    const pQuestions = shuffle(rawQuestions);
+    const pane = createPlayerPane(i, pQuestions.length);
+    gameScreen.appendChild(pane);
+
+    const playerObj = {
+      id: i,
+      questions: pQuestions,
+      qIndex: 0,
+      score: 0,
+      monsterRight: 5,
+      isAnimating: false,
+      isGameOver: false,
+      moveInterval: null
+    };
+    players.push(playerObj);
+    loadQuestion(i);
+    startMonsterApproach(i);
+  }
+
+  showScreen('game-screen');
+}
+
+function createPlayerPane(id, totalQ) {
+  const pane = document.createElement('div');
+  pane.className = 'player-pane';
+  pane.id = `pane-${id}`;
+  const badgeClass = id === 1 ? 'p-badge p2' : 'p-badge';
+  const pLabel = gameMode === 'versus' ? (id === 0 ? '🍓 Player 1' : '🫐 Player 2') : '🥷 單人挑戰';
+
+  pane.innerHTML = `
+    <div class="hud">
+      <span class="${badgeClass}">${pLabel}</span>
+      <span>進度: <span id="prog-${id}">1</span> / ${totalQ}</span>
+      <span>得分: <span class="score" id="score-${id}">0</span></span>
+    </div>
+    <div class="stage" id="stage-${id}">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <img id="ninja-${id}" class="sprite ninja" src="Ninjia_stand.png" alt="Ninjia">
+      <img id="monster-${id}" class="sprite monster" src="unit${currentUnit}_ready.png" alt="Monster">
+      <img id="weapon-${id}" class="sprite weapon" src="weapon.png" alt="Weapon">
+      <img id="explosion-${id}" class="sprite explosion" src="explosion.png" alt="Explosion">
+    </div>
+    <div class="quiz-box">
+      <div class="question-text" id="q-text-${id}">Loading...</div>
+      <div class="options-grid" id="opts-${id}"></div>
+    </div>
+    <div class="result-overlay" id="result-${id}">
+      <div id="rank-badge-${id}" class="rank-badge rank-1">👑 1st Place</div>
+      <div class="score-card" id="score-card-${id}"></div>
+      <button class="btn-start" onclick="startGame()">🔄 再玩一次</button>
+    </div>
+  `;
+  return pane;
+}
+
+function startMonsterApproach(id) {
+  const p = players[id];
+  p.moveInterval = setInterval(() => {
+    if (p.isAnimating || p.isGameOver) return;
+    p.monsterRight += 0.25; 
+    const monsterEl = document.getElementById(`monster-${id}`);
+    if (monsterEl) monsterEl.style.right = p.monsterRight + '%';
+
+    if (p.monsterRight >= 70) {
+      triggerWrongSequence(id, null, true);
+    }
+  }, 50);
+}
+
+function loadQuestion(id) {
+  const p = players[id];
+  if (p.qIndex >= p.questions.length) {
+    endPlayerGame(id);
+    return;
+  }
+
+  p.monsterRight = 5;
+  const monsterEl = document.getElementById(`monster-${id}`);
+  const ninjaEl = document.getElementById(`ninja-${id}`);
+  const weaponEl = document.getElementById(`weapon-${id}`);
+  const expEl = document.getElementById(`explosion-${id}`);
+
+  if (monsterEl) {
+    monsterEl.src = `unit${currentUnit}_ready.png`;
+    monsterEl.style.right = '5%';
+  }
+  if (ninjaEl) ninjaEl.src = 'Ninjia_stand.png';
+  if (weaponEl) {
+    weaponEl.style.display = 'none';
+    weaponEl.style.left = '18%';
+  }
+  if (expEl) expEl.style.display = 'none';
+
+  document.getElementById(`prog-${id}`).innerText = p.qIndex + 1;
+  const currentQ = p.questions[p.qIndex];
+  document.getElementById(`q-text-${id}`).innerText = currentQ.q;
+
+  const optsContainer = document.getElementById(`opts-${id}`);
+  optsContainer.innerHTML = '';
+  const shuffledOpts = shuffle(currentQ.options);
+
+  shuffledOpts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerText = opt;
+    btn.onclick = () => handleAnswer(id, opt, btn);
+    optsContainer.appendChild(btn);
+  });
+}
+
+function showFloatingScore(id, text) {
+  const stage = document.getElementById(`stage-${id}`);
+  if (!stage) return;
+  const el = document.createElement('div');
+  el.className = 'float-score';
+  el.innerText = text;
+  stage.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+function handleAnswer(id, selectedOpt, btnEl) {
+  const p = players[id];
+  if (p.isAnimating || p.isGameOver) return;
+
+  // 單人模式時念出所選英文單字強化記憶
+  if (gameMode === 'single') {
+    speakEnglish(selectedOpt);
+  }
+
+  const currentQ = p.questions[p.qIndex];
+  const allBtns = document.getElementById(`opts-${id}`).querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (selectedOpt === currentQ.ans) {
+    btnEl.classList.add('correct');
+    triggerCorrectSequence(id);
+  } else {
+    btnEl.classList.add('wrong');
+    allBtns.forEach(b => {
+      if (b.innerText === currentQ.ans) b.classList.add('correct');
+    });
+    triggerWrongSequence(id, btnEl, false);
+  }
+}
+
+function triggerCorrectSequence(id) {
+  const p = players[id];
+  p.isAnimating = true;
+  p.score += 100;
+  document.getElementById(`score-${id}`).innerText = p.score;
+
+  const ninjaEl = document.getElementById(`ninja-${id}`);
+  const weaponEl = document.getElementById(`weapon-${id}`);
+  const monsterEl = document.getElementById(`monster-${id}`);
+
+  ninjaEl.src = 'Ninjia_attack.png';
+  playThrowSound();
+  
+  weaponEl.style.display = 'block';
+  let weaponLeft = 18;
+  const targetLeft = 100 - p.monsterRight - 12;
+
+  const flyTimer = setInterval(() => {
+    weaponLeft += 5;
+    weaponEl.style.left = weaponLeft + '%';
+    weaponEl.style.transform = `rotate(${weaponLeft * 15}deg)`;
+
+    if (weaponLeft >= targetLeft) {
+      clearInterval(flyTimer);
+      weaponEl.style.display = 'none';
+      monsterEl.src = `unit${currentUnit}_slice.png`;
+      playSliceSound();
+      showFloatingScore(id, '+100 🍓');
+
+      setTimeout(() => {
+        p.qIndex++;
+        p.isAnimating = false;
+        loadQuestion(id);
+      }, 950);
+    }
+  }, 25);
+}
+
+function triggerWrongSequence(id, btnEl, isTimeout) {
+  const p = players[id];
+  p.isAnimating = true;
+
+  const ninjaEl = document.getElementById(`ninja-${id}`);
+  const monsterEl = document.getElementById(`monster-${id}`);
+  const expEl = document.getElementById(`explosion-${id}`);
+
+  if (!isTimeout) {
+    ninjaEl.src = 'Ninjia_attack.png';
+    playThrowSound();
+  }
+
+  setTimeout(() => {
+    monsterEl.src = `unit${currentUnit}_win.png`;
+
+    setTimeout(() => {
+      expEl.style.display = 'block';
+      ninjaEl.src = 'Ninjia_fail.png';
+      playExplosionSound();
+
+      setTimeout(() => {
+        expEl.style.display = 'none';
+        p.qIndex++;
+        p.isAnimating = false;
+        loadQuestion(id);
+      }, 1150);
+    }, 550);
+  }, isTimeout ? 0 : 350);
+}
+
+// 玩家完成所有題目與雙人名次積分獎勵結算
+function endPlayerGame(id) {
+  const p = players[id];
+  p.isGameOver = true;
+  clearInterval(p.moveInterval);
+  playWinFanfare();
+
+  const overlay = document.getElementById(`result-${id}`);
+  const badgeEl = document.getElementById(`rank-badge-${id}`);
+  const cardEl = document.getElementById(`score-card-${id}`);
+  overlay.style.display = 'flex';
+
+  if (gameMode === 'single') {
+    badgeEl.className = 'rank-badge rank-1';
+    badgeEl.innerText = '🎉 挑戰成功！';
+    cardEl.innerHTML = `
+      <p>答題基礎得分：${p.score} 分</p>
+      <p class="final-total">總積分：${p.score} 分</p>
+    `;
+  } else {
+    // 雙人模式：依完成先後順序頒發第一名 / 第二名積分獎勵
+    finishedOrder.push(id);
+    const rank = finishedOrder.indexOf(id) + 1;
+    const baseScore = p.score;
+    const rankBonus = rank === 1 ? 300 : 100;
+    const totalScore = baseScore + rankBonus;
+
+    // 更新頂部 HUD 分數為含獎勵的最終總分
+    document.getElementById(`score-${id}`).innerText = totalScore;
+
+    if (rank === 1) {
+      badgeEl.className = 'rank-badge rank-1';
+      badgeEl.innerText = '👑 1st Place 第一名！';
+      cardEl.innerHTML = `
+        <p>答題基礎得分：${baseScore} 分</p>
+        <p class="bonus-tag">⚡ 冠軍速度獎勵：+${rankBonus} 分</p>
+        <p class="final-total">最終總積分：${totalScore} 分</p>
+      `;
+    } else {
+      badgeEl.className = 'rank-badge rank-2';
+      badgeEl.innerText = '🥈 2nd Place 第二名！';
+      cardEl.innerHTML = `
+        <p>答題基礎得分：${baseScore} 分</p>
+        <p class="bonus-tag">🍬 完賽鼓勵獎勵：+${rankBonus} 分</p>
+        <p class="final-total">最終總積分：${totalScore} 分</p>
+      `;
+    }
+  }
+}
+</script>
+</body>
+</html>
